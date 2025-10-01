@@ -35,11 +35,11 @@ from agno.tools.wikipedia import WikipediaTools
 from agno.tools.arxiv import ArxivTools
 from agno.tools.pubmed import PubmedTools
 from agno.tools.youtube import YouTubeTools
-from agno.tools.jina_reader import JinaReaderTools
+from agno.tools.jina import JinaReaderTools
 from agno.models.google import Gemini
 from agno.agent import Agent
 
-from config import GOOGLE_API_KEY
+from config.config import GOOGLE_API_KEY
 from config.database import agno_db
 from tools.hybrid_tools import (
     store_memory_java,
@@ -47,68 +47,74 @@ from tools.hybrid_tools import (
     check_java_service_health,
     get_comprehensive_progress
 )
+# tools/research_tools.py
+import requests
+from datetime import datetime
+from typing import List, Dict, Any, Optional
+import os
 
-# Additional hybrid tools for research agent
-def store_research_findings_hybrid(session_state, user_id: str, topic: str, sources: list, summary: str) -> str:
+JAVA_SERVICE_URL: str = os.getenv("JAVA_SERVICE_URL", "http://localhost:8082/api/memory")
+
+def store_research_findings_hybrid(
+    session_state: Dict[str, Any],
+    user_id: str,
+    topic: str,
+    sources: List[str],
+    summary: str
+) -> str:
     """Store research findings in both session state and Java service."""
-    import requests
-    from datetime import datetime
-    
-    research_data = {
+    research_data: Dict[str, Any] = {
         "topic": topic,
         "sources": sources,
         "summary": summary,
         "timestamp": datetime.now().isoformat(),
         "agent": "research"
     }
-    
-    # Store in session state for immediate team access
-    if "research_findings" not in session_state:
-        session_state["research_findings"] = []
-    session_state["research_findings"].append(research_data)
-    
-    # Store in Java service for persistence
+
+    # Cache in session state
+    session_state.setdefault("research_findings", []).append(research_data)
+
+    # Store in Java service
     try:
         java_content = f"Research on {topic}: {summary}. Sources: {', '.join(sources[:3])}"
         response = requests.post(
-            "http://localhost:8080/store",
+            f"{JAVA_SERVICE_URL}/store",
             params={"userId": user_id},
             json=java_content,
             timeout=10
         )
-        
         if response.status_code == 200:
             return f"🔬 Research findings stored in both systems: {topic} ({len(sources)} sources)"
-        else:
-            return f"🔬 Research stored in Agno session (Java service error): {topic}"
-    except:
-        return f"🔬 Research stored in Agno session (Java service unavailable): {topic}"
+        return f"🔬 Research stored in Agno session (Java error: {response.status_code})"
+    except Exception:
+        return f"🔬 Research stored in Agno session (Java unavailable): {topic}"
 
-def get_research_history(session_state, user_id: str, topic: str = None) -> str:
-    """Get research history from both session state and Java service."""
-    # Get from session state
-    agno_findings = session_state.get("research_findings", [])
+
+def get_research_history(
+    session_state: Dict[str, Any],
+    user_id: str,
+    topic: Optional[str] = None
+) -> str:
+    """Get research history from session state and cached Java service data."""
+    agno_findings: List[Dict[str, Any]] = session_state.get("research_findings", [])
     if topic:
         agno_findings = [f for f in agno_findings if topic.lower() in f["topic"].lower()]
-    
-    # Get from Java service cache
-    java_memories = session_state.get("java_memories", [])
+
+    java_memories: List[Dict[str, Any]] = session_state.get("java_memories", [])
     research_memories = [m for m in java_memories if "research" in m.get("content", "").lower()]
-    
     if topic:
         research_memories = [m for m in research_memories if topic.lower() in m.get("content", "").lower()]
-    
+
     report = f"""
 📚 **RESEARCH HISTORY** {f"for '{topic}'" if topic else ""}
-🔹 Agno Findings: {len(agno_findings)} research sessions
-🔹 Java Memories: {len(research_memories)} stored research memories
+🔹 Agno Findings: {len(agno_findings)} sessions
+🔹 Java Memories: {len(research_memories)} records
 """
-    
     if agno_findings:
         recent_topics = [f["topic"] for f in agno_findings[-3:]]
         report += f"🔹 Recent Topics: {', '.join(recent_topics)}\n"
-    
     return report
+
 
 research_agent = Agent(
     name="Hybrid Research & Content Agent",

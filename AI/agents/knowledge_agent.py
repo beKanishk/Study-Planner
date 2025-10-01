@@ -79,7 +79,7 @@ from agno.tools.reasoning import ReasoningTools
 from agno.tools.memory import MemoryTools
 from config.database import agno_db, study_knowledge
 from tools.hybrid_tools import *
-from AI.config.config import GOOGLE_API_KEY
+from config.config import GOOGLE_API_KEY
 
 knowledge_agent = Agent(
     name="Hybrid Knowledge & Memory Agent",
@@ -88,7 +88,7 @@ knowledge_agent = Agent(
         # Agno built-in tools
         KnowledgeTools(knowledge=study_knowledge),
         ReasoningTools(),
-        MemoryTools(),
+        MemoryTools(db=agno_db),
         
         # Java microservice tools
         store_memory_java,

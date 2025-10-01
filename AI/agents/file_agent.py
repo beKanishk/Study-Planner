@@ -32,7 +32,7 @@ from shared_state import db, study_knowledge, GOOGLE_API_KEY
 from agno.agent import Agent
 from agno.models.google import Gemini
 from agno.tools.file import FileTools
-from agno.tools.csv_tools import CSVTools
+from agno.tools.csv_toolkit import CsvTools
 from agno.tools.visualization import VisualizationTools
 from agno.tools.pandas import PandasTools
 from agno.tools.python import PythonTools
@@ -43,7 +43,7 @@ file_agent = Agent(
     model=Gemini(id="gemini-2.0-flash", api_key=GOOGLE_API_KEY),
     tools=[
         FileTools(),
-        CSVTools(),
+        CsvTools(),
         VisualizationTools(),  # e.g. progress charts, graphs
         PandasTools(),         # data analysis for study metrics
         PythonTools(),          # generate practice problems, quizzes

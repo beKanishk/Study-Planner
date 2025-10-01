@@ -7,12 +7,13 @@ from agents.knowledge_agent import knowledge_agent
 from agents.file_agent import file_agent
 from agents.research_agent import research_agent
 from agents.collaboration_agent import collaboration_agent
-# ... import other agents
+from config.config import GOOGLE_API_KEY
+from agno.models.google import Gemini
 
 # Master team with hybrid architecture
 study_planner_team = Team(
     name="Hybrid Study Planner (Agno + Java)",
-    model=OpenAIChat(id="gpt-4"),
+    model=Gemini(id="gemini-2.0-flash", api_key=GOOGLE_API_KEY),
     members=[
         calendar_agent,
         knowledge_agent,
@@ -61,17 +62,41 @@ study_planner_team = Team(
 )
 
 # Usage example
+# if __name__ == "__main__":
+#     user_id = "student_123"
+#     session_id = "hybrid_session_001"
+    
+#     # Complex request using both systems
+#     study_planner_team.print_response(
+#         f"""I want to study machine learning for 3 hours today. """,
+#         user_id=user_id,
+#         session_id=session_id,
+#         stream=True
+#     )
+
+
 if __name__ == "__main__":
     user_id = "student_123"
     session_id = "hybrid_session_001"
-    
-    # Complex request using both systems
-    study_planner_team.print_response(
-        f"""I want to study machine learning for 3 hours today. """,
-        user_id=user_id,
-        session_id=session_id,
-        stream=True
-    )
+
+    try:
+        study_planner_team.print_response(
+            "I want to study machine learning for 3 hours today.",
+            user_id=user_id,
+            session_id=session_id,
+            stream=True
+        )
+    except AttributeError as e:
+        print("⚠️ Agent run_id failure detected:", str(e))
+        # Debug which member might be causing it
+        # for member in study_planner_team.members:
+        #     print(f"-> Checking {member.name}")
+        #     try:
+        #         result = member.run("health check", user_id=user_id, session_id=session_id)
+        #         print(f"{member.name} responded OK: {result}")
+        #     except Exception as err:
+        #         print(f"{member.name} FAILED: {err}")
+
     
 # if __name__ == "__main__":
 #     user_id = "student_123"

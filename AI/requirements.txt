@@ -28,3 +28,5 @@ jina
 slack-sdk 
 discord.py 
 elevenlabs
+wikipedia
+pypdf
