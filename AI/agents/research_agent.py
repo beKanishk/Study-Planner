@@ -120,29 +120,20 @@ research_agent = Agent(
     name="Hybrid Research & Content Agent",
     model=Gemini(id="gemini-2.0-flash", api_key=GOOGLE_API_KEY),
     tools=[
-        # External research tools
         DuckDuckGoTools(),
-        WikipediaTools(), 
         ArxivTools(),
-        PubmedTools(),        # Medical/scientific research
-        YouTubeTools(),       # Educational videos
-        JinaReaderTools(),    # Enhanced document processing
-        
-        # Java microservice tools
+        PubmedTools(),
+        YouTubeTools(),
+        JinaReaderTools(),
         store_memory_java,
         retrieve_memories_java,
         check_java_service_health,
-        
-        # Hybrid research tools
         store_research_findings_hybrid,
         get_research_history,
         get_comprehensive_progress
     ],
-    
-    # Agno database integration
     db=agno_db,
     enable_user_memories=True,
-    
     instructions=[
         "🔬 **HYBRID RESEARCH & CONTENT SPECIALIST**",
         "",
@@ -151,25 +142,28 @@ research_agent = Agent(
         "• Process documents with Jina Reader for clean content extraction",
         "• Find educational resources, research papers, and reference materials",
         "",
-        "**HYBRID STORAGE STRATEGY:**",
-        "• Store research findings in both Agno session state and Java service",
-        "• Use session state for immediate team coordination",
-        "• Use Java service for persistent user research history",
-        "• Always check Java service health before critical research storage",
+        "**FAILOVER STRATEGY:**",
+        "• If any tool fails, retry with DuckDuckGo or ArXiv immediately.",
+        "• If PubMed fails, use ArXiv or DuckDuckGo as backup.",
+        "• Always attempt to fetch at least one YouTube video relevant to the topic.",
+        "• If all tools fail, use cached Java/Agno research history instead.",
         "",
         "**WORKFLOW:**",
-        "1. Check Java service health at start of research sessions",
-        "2. Conduct comprehensive research across all platforms",
-        "3. Store findings in both systems using store_research_findings_hybrid",
-        "4. Provide research history from all sources when requested",
-        "5. Share findings with other agents via session state",
+        "1. Always check Java service health first.",
+        "2. Use multiple tools (Wikipedia + DuckDuckGo + ArXiv + YouTube) before responding.",
+        "3. Do not stop after the first tool. Aggregate results across tools.",
+        "4. Always include at least one link to a YouTube explainer video if possible.",
+        "5. Store findings in both systems with store_research_findings_hybrid.",
+        "6. If nothing new is found, summarize previous cached research history instead.",
         "",
         "**INTEGRATION WITH OTHER AGENTS:**",
-        "• Share research findings with Knowledge Agent for concept storage",
-        "• Coordinate with Calendar Agent for research session scheduling",
-        "• Provide comprehensive research reports combining all data sources"
+        "• Share findings with Knowledge Agent for concept storage",
+        "• Work with Calendar Agent for scheduling study sessions",
+        "• Provide comprehensive study resources for Collaboration Agent"
     ]
 )
 
-# Export for team integration
-__all__ = ['research_agent']
+
+
+# # Export for team integration
+# __all__ = ['research_agent']

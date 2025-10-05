@@ -135,7 +135,7 @@
 import requests
 from datetime import datetime
 from typing import List, Dict, Any
-from config.database import JAVA_SERVICE_URL
+from config.config import JAVA_SERVICE_URL
 
 def store_memory_java(session_state: Dict[str, Any], user_id: str, content: str) -> str:
     """Store content in Java memory service.
@@ -206,51 +206,88 @@ def check_java_service_health() -> str:
         Health status message
     """
     try:
-        health_url = JAVA_SERVICE_URL.replace('/api/memory', '') + '/health'
+        health_url = JAVA_SERVICE_URL
         response = requests.get(health_url, timeout=10)
         return f"🟢 Java Memory Service: {response.text}" if response.status_code == 200 else f"🔴 Service unhealthy: {response.status_code}"
     except Exception as e:
         return f"🔴 Java service unreachable: {str(e)}"
 
-def store_study_session_hybrid(session_state: Dict[str, Any], user_id: str, subject: str, duration: int, notes: str) -> str:
-    """Store study session in both session state and Java service.
+# def store_study_session_hybrid(session_state: Dict[str, Any], user_id: str, subject: str, duration: int, notes: str) -> str:
+#     """Store study session in both session state and Java service.
     
-    Args:
-        session_state: Current session state dictionary
-        user_id: User identifier
-        subject: Study subject
-        duration: Duration in minutes
-        notes: Session notes
+#     Args:
+#         session_state: Current session state dictionary
+#         user_id: User identifier
+#         subject: Study subject
+#         duration: Duration in minutes
+#         notes: Session notes
         
-    Returns:
-        Storage status message
-    """
+#     Returns:
+#         Storage status message
+#     """
+#     session_data = {
+#         "user_id": user_id,
+#         "subject": subject,
+#         "duration": duration,
+#         "notes": notes,
+#         "timestamp": datetime.now().isoformat(),
+#         "source": "agno_session"
+#     }
+    
+#     # Store in session state
+#     if "study_sessions" not in session_state:
+#         session_state["study_sessions"] = []
+#     session_state["study_sessions"].append(session_data)
+    
+#     # Store in Java service
+#     try:
+#         java_content = f"Study Session - {subject}: {duration} minutes. Notes: {notes}"
+#         requests.post(
+#             f"{JAVA_SERVICE_URL}/store",
+#             params={"userId": user_id},
+#             json=java_content,
+#             timeout=10
+#         )
+#         return f"📚 Study session stored in both systems: {subject} ({duration} min)"
+#     except:
+#         return f"📚 Study session stored in Agno session only: {subject} ({duration} min)"
+
+
+# inside hybrid_tools.py
+GLOBAL_STATE = {
+    "study_sessions": [],
+    "java_memories": []
+}
+
+def store_study_session_hybrid(
+    user_id: str,
+    subject: str,
+    duration: int,
+    notes: str
+) -> str:
     session_data = {
         "user_id": user_id,
         "subject": subject,
         "duration": duration,
         "notes": notes,
-        "timestamp": datetime.now().isoformat(),
-        "source": "agno_session"
+        "timestamp": datetime.now().isoformat()
     }
-    
-    # Store in session state
-    if "study_sessions" not in session_state:
-        session_state["study_sessions"] = []
-    session_state["study_sessions"].append(session_data)
-    
-    # Store in Java service
+    GLOBAL_STATE["study_sessions"].append(session_data)
     try:
-        java_content = f"Study Session - {subject}: {duration} minutes. Notes: {notes}"
-        requests.post(
+        response = requests.post(
             f"{JAVA_SERVICE_URL}/store",
             params={"userId": user_id},
-            json=java_content,
+            json=session_data,
             timeout=10
         )
-        return f"📚 Study session stored in both systems: {subject} ({duration} min)"
-    except:
-        return f"📚 Study session stored in Agno session only: {subject} ({duration} min)"
+        if response.status_code == 200:
+            return f"Stored in both Agno and Java: {subject} ({duration} min)"
+        else:
+            return f"Stored in Agno only (Java error {response.status_code})"
+    except Exception as e:
+        return f"Stored in Agno only (Java unavailable): {e}"
+
+
 
 def get_comprehensive_progress(session_state: Dict[str, Any], user_id: str) -> str:
     """Get comprehensive study progress from all sources.

@@ -117,34 +117,55 @@
 
 
 # agents/calendar_agent.py
+# from agno.agent import Agent
+# from agno.models.google import Gemini
+# from agno.tools.calculator import CalculatorTools
+# from tools.hybrid_tools import *
+# from config.config import GOOGLE_API_KEY
+
+# from config.database import agno_db
+# from tools.hybrid_tools import (
+#     check_java_service_health,
+#     store_study_session_hybrid,
+#     get_comprehensive_progress
+# )
+
+# calendar_agent = Agent(
+#     name="Calendar & Scheduling Agent",
+#     model=Gemini(id="gemini-2.0-flash", api_key=GOOGLE_API_KEY),
+#     tools=[
+#         CalculatorTools(),  # Simple tool to test
+#         check_java_service_health,
+#         store_study_session_hybrid,
+#         get_comprehensive_progress
+#     ],
+#     db=agno_db,
+#     enable_user_memories=True,
+#     instructions=[
+#         "You are a scheduling specialist for study planning.",
+#         "Help users plan study sessions and track progress.",
+#         "Always check Java service health before storing important data.",
+#         "Store study sessions in both local session and Java service."
+#     ]
+# )
+
+
 from agno.agent import Agent
 from agno.models.google import Gemini
-from agno.tools.calculator import CalculatorTools
-from tools.hybrid_tools import *
+from tools.calendar_tools import schedule_session, get_schedule
 from config.config import GOOGLE_API_KEY
-
 from config.database import agno_db
-from tools.hybrid_tools import (
-    check_java_service_health,
-    store_study_session_hybrid,
-    get_comprehensive_progress
-)
+from agno.tools.calculator import CalculatorTools
 
 calendar_agent = Agent(
-    name="Calendar & Scheduling Agent",
+    name="CalendarAgent",
     model=Gemini(id="gemini-2.0-flash", api_key=GOOGLE_API_KEY),
     tools=[
-        CalculatorTools(),  # Simple tool to test
-        check_java_service_health,
-        store_study_session_hybrid,
-        get_comprehensive_progress
+        CalculatorTools(),
+        schedule_session,
+        get_schedule
     ],
     db=agno_db,
+    instructions=["Schedule study sessions and track calendar."],
     enable_user_memories=True,
-    instructions=[
-        "You are a scheduling specialist for study planning.",
-        "Help users plan study sessions and track progress.",
-        "Always check Java service health before storing important data.",
-        "Store study sessions in both local session and Java service."
-    ]
 )
