@@ -1,1 +1,4 @@
 AI/.env
+venv/
+AI/venv/
+*.pyd
