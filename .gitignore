@@ -2,3 +2,4 @@ AI/.env
 venv/
 AI/venv/
 *.pyd
+AI/utils/client_secret_307668513906-493p358gv8q1d6v0isv0g2go0v5fnmuj.apps.googleusercontent.com.json
