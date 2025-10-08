@@ -8,7 +8,7 @@ async def main():
     
     try:
         result: TeamRunOutput = await study_planner_team.arun(
-            input="Book a study session for next Monday at 3 PM on Quantum Physics and prepare a summary of key concepts.",
+            input="Schedule a meeting for 10 october at 1 pm for 30 min, My name is kanishk",
             user_id=user_id,
             session_id=session_id,
             stream=False
