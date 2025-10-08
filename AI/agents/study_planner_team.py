@@ -50,7 +50,7 @@ study_planner_team = Team(
         "",
         "**AGENT COORDINATION:**",
         "• If user want to study any subject, always generate a study plan first and then generate content using that plan and use that content to create flashcards, notes, summaries etc. For all these use research agent.",
-        "• Calendar Agent: Stores sessions in both Agno and Java",
+        "• Calendar Agent: To schedule and manage study sessions",
         "• Knowledge Agent: Uses Agno knowledge + Java memories",
         "• For content generation and research, use research agent",
         "• For content sharing, meeting and collaboration, use collaboration agent",

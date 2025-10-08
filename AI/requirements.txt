@@ -30,3 +30,7 @@ discord.py
 elevenlabs
 wikipedia
 pypdf
+google-api-python-client
+google-auth-httplib2
+google-auth-oauthlib
+tzlocal
