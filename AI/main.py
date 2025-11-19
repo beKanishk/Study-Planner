@@ -1,14 +1,25 @@
 import asyncio
 from agno.run.team import TeamRunOutput
 from agents.study_planner_team import study_planner_team
+from datetime import datetime, timedelta
 
 async def main():
-    user_id = "student_5"
-    session_id = "hybrid_session_12"
-    
+    user_id = "student_9"
+    session_id = "hybrid_session_15"
+    today = datetime.now().strftime("%Y-%m-%d")
+    tomorrow = (datetime.now() + timedelta(days=1)).strftime("%Y-%m-%d")
     try:
         result: TeamRunOutput = await study_planner_team.arun(
-            input="Schedule a meeting for 10 october at 1 pm for 30 min, My name is kanishk",
+            # input="I want to study machine learning. Create a study plan and schedule sessions.",
+            input = f"""
+                Please book a call with these details:
+                - Start Time: 2025-11-08T09:30:00+05:30
+                - Name: Agno Agent Test
+                - Email: studioone.tech@gmail.com
+
+                After booking, please verify the booking exists.
+                If not able to book on this time book on any slot available.
+                """,
             user_id=user_id,
             session_id=session_id,
             stream=False

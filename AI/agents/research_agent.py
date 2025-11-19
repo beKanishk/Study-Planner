@@ -135,7 +135,7 @@ research_agent = Agent(
     db=agno_db,
     enable_user_memories=True,
     instructions=[
-        "🔬 **HYBRID RESEARCH & CONTENT SPECIALIST**",
+        " **HYBRID RESEARCH & CONTENT SPECIALIST**",
         "",
         "**RESEARCH CAPABILITIES:**",
         "• Search across DuckDuckGo, Wikipedia, ArXiv, PubMed, YouTube",

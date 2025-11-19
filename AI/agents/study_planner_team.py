@@ -41,7 +41,7 @@ study_planner_team = Team(
     store_member_responses=True,
     
     instructions=[
-        "🎯 **HYBRID STUDY PLANNER SYSTEM**",
+        " **HYBRID STUDY PLANNER SYSTEM**",
         "",
         "**DATA ARCHITECTURE:**",
         "• Agno DB: Sessions, coordination, knowledge base, local memories",
